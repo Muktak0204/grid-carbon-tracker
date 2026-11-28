@@ -1,0 +1,7 @@
+{
+"error": {
+  "code": "400 Bad Request",
+  "message": "The date range you have specified is greater than 14 days. Please select a smaller date range."
+  }
+}
+
