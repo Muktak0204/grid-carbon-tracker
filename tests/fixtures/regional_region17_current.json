@@ -1,0 +1,57 @@
+{
+    "data": [
+        {
+            "regionid": 17,
+            "dnoregion": "Wales",
+            "shortname": "Wales",
+            "data": [
+                {
+                    "from": "2026-11-15T23:00Z",
+                    "to": "2026-11-15T23:30Z",
+                    "intensity": {
+                        "forecast": 87,
+                        "index": "low"
+                    },
+                    "generationmix": [
+                        {
+                            "fuel": "biomass",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "coal",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "imports",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "gas",
+                            "perc": 22.1
+                        },
+                        {
+                            "fuel": "nuclear",
+                            "perc": 10
+                        },
+                        {
+                            "fuel": "other",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "hydro",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "solar",
+                            "perc": 0
+                        },
+                        {
+                            "fuel": "wind",
+                            "perc": 67.9
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
