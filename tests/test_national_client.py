@@ -41,3 +41,21 @@ def test_fetch_current_raises_on_400():
     assert exc_info.value.status_code == 400
     assert "valid date" in exc_info.value.message
 
+
+def test_fetch_current_raises_on_invalid_response():
+    def handler(request):       
+        assert request.url.path == "/intensity"
+
+        return httpx.Response(status_code=502, text="Bad Getaway")       # fake response of (..)
+
+    with httpx.Client(
+        transport=httpx.MockTransport(handler), 
+        base_url="https://test"
+    ) as client:
+        with pytest.raises(CarbonApiError) as exc_info:
+            fetch_current(client)
+
+    assert exc_info.value.status_code == 502
+    assert exc_info.value.message == "Bad Getaway"
+
+
