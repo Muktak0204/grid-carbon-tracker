@@ -1,19 +1,27 @@
+"""
+__file__ = current files name
+.parent = gets it parent dir
+"""
 import httpx, pytest
 from pathlib import Path
 from datetime import datetime as dt, timezone
 from app.national_client import fetch_current
+from app.errors import CarbonApiError
 
 
 def make_client(status_code: int, fixture_name: str) -> httpx.Client:
     fixture_file = Path(__file__).parent/"fixtures"/fixture_name
-    fixture_text = fixture_file.read_text(encoding='utf-8')
+    fixture_text = fixture_file.read_text(encoding='utf-8')     # reads the file content
 
-    def handler(request):
+    def handler(request):       
         assert request.url.path == "/intensity"
 
-        return httpx.Response(status_code=status_code, text=fixture_text)
+        return httpx.Response(status_code=status_code, text=fixture_text)       # fake response of (..)
 
-    return httpx.Client(transport=httpx.MockTransport(handler), base_url="https://test")
+    return httpx.Client(
+        transport=httpx.MockTransport(handler), 
+        base_url="https://test"
+    )       # client requests to handler for response
 
 
 def test_fetch_current_parses_fixture():
@@ -26,7 +34,10 @@ def test_fetch_current_parses_fixture():
 
 
 def test_fetch_current_raises_on_400():
-    with make_client(200, "error_bad_date.json") as client:
-        with pytest.raises(httpx.HTTPStatusError):
-            response = fetch_current(client)        # code block needs to be inside
+    with make_client(400, "error_bad_date.json") as client:
+        with pytest.raises(CarbonApiError) as exc_info:
+            fetch_current(client)        
+
+    assert exc_info.value.status_code == 400
+    assert "valid date" in exc_info.value.message
 

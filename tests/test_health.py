@@ -1,5 +1,5 @@
 from fastapi.testclient import TestClient       # send http req to fastapi app w/o uvicorn
-from app.main import app            # my fastpai app
+from app.main import app                            # my fastpai app
 
 client = TestClient(app)
 
