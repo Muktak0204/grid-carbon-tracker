@@ -25,11 +25,17 @@ def fetch_current(client: Client) -> IntensityResponse:
     response = client.get("/intensity")         # r is httpx response obj ()    
     return try_raise(response)
 
-
 def fetch_date(client: Client, date: datetime.date) -> IntensityResponse:
     dt = date.isoformat()
     response = client.get(f"/intensity/date/{dt}")
     return try_raise(response)
 
+def fetch_fw24h(client: Client, date: datetime.date) -> IntensityResponse:
+    dt = date.isoformat()
+    response = client.get(f"/intensity/{dt}/fw24h")
+    return try_raise(response)
 
-
+def fetch_pt24h(client: Client, date: datetime.date) -> IntensityResponse:
+    dt = date.isoformat()
+    response = client.get(f"/intensity/{dt}/pt24h")
+    return try_raise(response)

@@ -5,7 +5,7 @@ __file__ = current files name
 import httpx, pytest
 from pathlib import Path
 from datetime import date, datetime as dt, timezone
-from app.national_client import fetch_current, fetch_date
+from app.national_client import fetch_current, fetch_date, fetch_fw24h, fetch_pt24h
 from app.errors import CarbonApiError
 
 
@@ -33,7 +33,6 @@ def test_fetch_current_parses_fixture():
     assert response.data[0].from_ == dt(2026,11,24,hour=15,minute=30, tzinfo=timezone.utc)
     assert response.data[0].intensity.actual == 174
 
-
 def test_fetch_current_raises_on_400():
     with make_client(400, "error_bad_date.json", "/intensity") as client:
         with pytest.raises(CarbonApiError) as exc_info:
@@ -41,7 +40,6 @@ def test_fetch_current_raises_on_400():
 
     assert exc_info.value.status_code == 400
     assert "valid date" in exc_info.value.message
-
 
 def test_fetch_current_raises_on_invalid_response():
     def handler(request):       
@@ -67,3 +65,18 @@ def test_fetch_date_parses_fixture():
 
     assert response.data[0].from_ == dt(2026, 11, 15, 0, 0, tzinfo=timezone.utc)
     assert len(response.data) == 48
+
+def test_fetch_fw24h_parses_fixture():
+    with make_client(200, "national_fw24h.json", "/intensity/2024-06-06/fw24h") as client:
+        response = fetch_fw24h(client, date(2024,6,6))
+
+    assert response.data[0].from_ == dt(2024, 6, 5, 23, 30, tzinfo=timezone.utc)
+    assert len(response.data) == 49
+
+def test_fetch_pt24h_parses_fixture():
+    with make_client(200, "national_pt24h.json", "/intensity/2026-11-23/pt24h") as client:
+        response = fetch_pt24h(client, date(2026,11,23))
+
+    assert response.data[0].from_ == dt(2026, 11, 22, 23, 30, tzinfo=timezone.utc)
+    assert len(response.data) == 49
+
