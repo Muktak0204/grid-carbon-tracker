@@ -4,17 +4,17 @@ __file__ = current files name
 """
 import httpx, pytest
 from pathlib import Path
-from datetime import datetime as dt, timezone
-from app.national_client import fetch_current
+from datetime import date, datetime as dt, timezone
+from app.national_client import fetch_current, fetch_date
 from app.errors import CarbonApiError
 
 
-def make_client(status_code: int, fixture_name: str) -> httpx.Client:
+def make_client(status_code: int, fixture_name: str, expected_path: str) -> httpx.Client:
     fixture_file = Path(__file__).parent/"fixtures"/fixture_name
     fixture_text = fixture_file.read_text(encoding='utf-8')     # reads the file content
 
     def handler(request):       
-        assert request.url.path == "/intensity"
+        assert request.url.path == expected_path
 
         return httpx.Response(status_code=status_code, text=fixture_text)       # fake response of (..)
 
@@ -24,8 +24,9 @@ def make_client(status_code: int, fixture_name: str) -> httpx.Client:
     )       # client requests to handler for response
 
 
+
 def test_fetch_current_parses_fixture():
-    with make_client(200, "national_current.json") as client:
+    with make_client(200, "national_current.json", "/intensity") as client:
         response = fetch_current(client)
 
     assert len(response.data) == 1
@@ -34,7 +35,7 @@ def test_fetch_current_parses_fixture():
 
 
 def test_fetch_current_raises_on_400():
-    with make_client(400, "error_bad_date.json") as client:
+    with make_client(400, "error_bad_date.json", "/intensity") as client:
         with pytest.raises(CarbonApiError) as exc_info:
             fetch_current(client)        
 
@@ -59,3 +60,10 @@ def test_fetch_current_raises_on_invalid_response():
     assert exc_info.value.message == "Bad Getaway"
 
 
+
+def test_fetch_date_parses_fixture():
+    with make_client(200, "national_date.json", "/intensity/date/2026-11-15") as client:
+        response = fetch_date(client, date(2026,11,15))
+
+    assert response.data[0].from_ == dt(2026, 11, 15, 0, 0, tzinfo=timezone.utc)
+    assert len(response.data) == 48
